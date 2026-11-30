@@ -52,3 +52,13 @@ def test_every_script_in_evals_exists():
         for e in case["expectations"]:
             if e.get("script"):
                 assert (CHECKS.parent.parent / e["script"]).exists(), e["script"]
+
+
+def test_checks_ignore_folders_above_the_project(tmp_path):
+    """Run outputs can live under a folder named 'tests'; only paths inside the project may count."""
+    import shutil
+    nested = tmp_path / "tests" / "run-1" / "outputs"
+    shutil.copytree(FIX / "compliant", nested)
+    for check in API_RULES:
+        r = run(check, nested)
+        assert r.returncode == 0, f"{check}: {r.stdout}"

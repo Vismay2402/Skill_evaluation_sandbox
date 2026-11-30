@@ -1,6 +1,6 @@
 """Rule 2: no print() and no direct stdlib logging under src/."""
 import ast
-from _lambda import outputs, service_dir, py_files, parse, finish
+from _lambda import rel_parts, outputs, service_dir, py_files, parse, finish
 
 svc = service_dir(outputs())
 if not svc:
@@ -8,7 +8,7 @@ if not svc:
 problems = []
 scan = svc.parent if svc.parent.name == "src" else svc
 for p in py_files(scan):
-    if "tests" in p.parts or p.name.startswith("test_"):
+    if "tests" in rel_parts(p, scan) or p.name.startswith("test_"):
         continue
     tree = parse(p)
     if not tree:

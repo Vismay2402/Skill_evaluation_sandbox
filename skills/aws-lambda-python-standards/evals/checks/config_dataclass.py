@@ -1,6 +1,6 @@
 """Rule 3: env vars read only in config.py, into a frozen dataclass, failing fast."""
 import ast
-from _lambda import outputs, service_dir, py_files, parse, finish
+from _lambda import rel_parts, outputs, service_dir, py_files, parse, finish
 
 svc = service_dir(outputs())
 cfg = svc / "config.py" if svc else None
@@ -23,7 +23,7 @@ if not any(k in src for k in ("raise", "KeyError", "os.environ[")):
     problems.append("config.py does not fail fast on a missing variable")
 scan = svc.parent if svc.parent.name == "src" else svc
 for p in py_files(scan):
-    if "tests" in p.parts or p.name.startswith(("test_", "conftest")):
+    if "tests" in rel_parts(p, scan) or p.name.startswith(("test_", "conftest")):
         continue
     if p.name != "config.py" and ("os.environ" in p.read_text(errors="ignore") or "getenv(" in p.read_text(errors="ignore")):
         problems.append(f"{p.name} reads the environment directly")

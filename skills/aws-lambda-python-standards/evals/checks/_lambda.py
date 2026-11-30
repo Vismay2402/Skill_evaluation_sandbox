@@ -23,9 +23,17 @@ def finish(problems, ok_msg):
     sys.exit(1 if problems else 0)
 
 
+def rel_parts(p: Path, root: Path) -> tuple:
+    """Path parts inside the project only, so folders above the outputs dir never affect a check."""
+    try:
+        return p.relative_to(root).parts
+    except ValueError:
+        return p.parts
+
+
 def py_files(root: Path):
     for p in root.rglob("*.py"):
-        if not SKIP_DIRS & set(p.parts):
+        if not SKIP_DIRS & set(rel_parts(p, root)):
             yield p
 
 
@@ -34,7 +42,7 @@ def find(root: Path, name: str):
 
 
 def find_any(root: Path, name: str):
-    return sorted((p for p in root.rglob(name) if not SKIP_DIRS & set(p.parts)), key=lambda p: len(p.parts))
+    return sorted((p for p in root.rglob(name) if not SKIP_DIRS & set(rel_parts(p, root))), key=lambda p: len(p.parts))
 
 
 def handler_file(root: Path):
@@ -46,7 +54,7 @@ def handler_file(root: Path):
     if hs:
         return hs[0]
     for p in sorted(py_files(root), key=lambda p: len(p.parts)):
-        if "tests" in p.parts or p.name.startswith("test_"):
+        if "tests" in rel_parts(p, root) or p.name.startswith("test_"):
             continue
         tree = parse(p)
         if tree is not None and handler_func(tree) is not None:
@@ -120,7 +128,7 @@ def functions(tpl: dict) -> dict:
 
 
 def text_of(root: Path, pattern="*.py") -> str:
-    return "\n".join(p.read_text(errors="ignore") for p in root.rglob(pattern) if not SKIP_DIRS & set(p.parts))
+    return "\n".join(p.read_text(errors="ignore") for p in root.rglob(pattern) if not SKIP_DIRS & set(rel_parts(p, root)))
 
 
 def has(pattern: str, text: str) -> bool:

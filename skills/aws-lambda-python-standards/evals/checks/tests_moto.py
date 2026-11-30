@@ -1,8 +1,8 @@
 """Rule 8: pytest + moto, a conftest with region and dummy credentials, no real AWS."""
-from _lambda import outputs, find, find_any, text_of, finish
+from _lambda import rel_parts, outputs, find, find_any, text_of, finish
 
 root = outputs()
-tests = [p for p in root.rglob("test_*.py") if "tests" in p.parts]
+tests = [p for p in root.rglob("test_*.py") if "tests" in rel_parts(p, root)]
 problems = []
 if not tests:
     finish(["no tests/test_*.py files"], "")
