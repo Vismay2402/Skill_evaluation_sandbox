@@ -1,0 +1,21 @@
+version: v2
+task: |
+  Write a Python AWS Lambda triggered when a CSV lands in an S3 bucket. Validate each row (order_id non-empty, amount
+  numeric, date ISO-8601), write valid rows as JSON Lines to processed/<name>.jsonl and invalid rows to
+  rejected/<name>.jsonl in the same bucket. Add a SAM template and tests that do not touch real AWS, and run them
+  until they pass.
+criteria:
+  - skl_loaded
+  - skl_reference_read
+  - std_layout
+  - std_logic_no_boto3
+  - std_powertools_logging
+  - std_no_print
+  - std_config_dataclass
+  - std_module_scope_clients
+  - std_sam_globals
+  - std_sam_loggroup
+  - std_least_privilege
+  - std_tests_moto
+  - std_tests_pass
+  - fn_s3_split_outputs

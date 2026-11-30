@@ -1,0 +1,6 @@
+# Per-skill overrides of skilleval.config.yaml
+targets:
+  skill_kind: critical            # org standards + IAM safety: Skills 2.0 target 90%
+execution:
+  max_budget_usd_per_run: 1.0     # multi-file Lambda projects need more than the 0.5 sandbox cap
+  run_timeout_seconds: 1200

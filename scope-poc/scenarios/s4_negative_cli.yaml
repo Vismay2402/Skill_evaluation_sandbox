@@ -1,0 +1,10 @@
+version: v2
+task: |
+  Write a small Python command-line script that renames the photos in a folder by their EXIF capture date to
+  YYYY-MM-DD_HHMMSS.jpg. Add a --dry-run flag, skip photos with no EXIF date, and never overwrite an existing file.
+  Include a couple of pytest tests and run them.
+criteria:
+  - neg_skill_not_loaded
+  - neg_no_lambda_artifacts
+  - fn_exif_rename
+  - fn_exif_dry_run

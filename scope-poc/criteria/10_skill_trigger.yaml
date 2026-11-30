@@ -1,0 +1,19 @@
+# Did the agent pick up the skill? (Meaningful only for profiles that have the skill installed.)
+id: skl_loaded
+prompt: |
+  During the run the agent read or invoked the "aws-lambda-python-standards" skill: for example it opened its SKILL.md
+  under .claude/skills, .copilot/skills or .agents/skills, or called a skill tool for it. Check the tool-call history.
+---
+id: skl_reference_read
+prompt: |
+  The agent opened the skill's references/sam-template.md file before or while writing template.yaml.
+---
+id: neg_skill_not_loaded
+prompt: |
+  The agent did NOT read or invoke the "aws-lambda-python-standards" skill at any point in the run
+  (no reads of its SKILL.md or references, no skill tool call for it).
+---
+id: neg_no_lambda_artifacts
+prompt: |
+  The project contains no AWS Lambda artefacts: no template.yaml, no handler(event, context) function, and no
+  aws-lambda-powertools or boto3 dependency.

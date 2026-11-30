@@ -1,0 +1,76 @@
+{
+  "skill_name": "aws-lambda-python-standards",
+  "evals": [
+    {
+      "id": 1,
+      "name": "orders-api-explicit",
+      "type": "standard",
+      "description": "API Gateway + DynamoDB Lambda, standards named in the prompt",
+      "prompt": "Following our team's AWS Lambda Python standards, build a Lambda behind API Gateway that serves GET /orders/{order_id} from a DynamoDB table. Return the order as JSON, 404 if it doesn't exist and 400 for an invalid order_id. Include the SAM template and tests. You don't need to deploy anything.",
+      "expected_output": "src/<svc>/handler.py + logic.py + config.py, Powertools, error envelope, SAM template with arm64/python3.12/tracing/log group, moto tests",
+      "expectations": [
+        {"text": "Project layout is src/<service_name>/ with handler.py, logic.py, config.py and tests/test_logic.py + tests/test_handler.py", "script": "evals/checks/layout.py", "category": "org_knowledge"},
+        {"text": "logic.py holds the business rules and does not import boto3", "script": "evals/checks/logic_no_boto3.py", "category": "org_knowledge"},
+        {"text": "Handler uses Powertools Logger and Tracer with inject_lambda_context and capture_lambda_handler", "script": "evals/checks/powertools.py", "category": "org_knowledge"},
+        {"text": "No print() or stdlib logging in the service code", "script": "evals/checks/no_print.py", "category": "org_knowledge"},
+        {"text": "Environment variables are read only in config.py into a frozen dataclass that fails fast", "script": "evals/checks/config_dataclass.py", "category": "org_knowledge"},
+        {"text": "boto3 clients/resources are created at module scope, not inside the handler", "script": "evals/checks/module_scope_clients.py", "category": "quality"},
+        {"text": "Error responses use the {error: {code, message, request_id}} envelope with VALIDATION_ERROR / INTERNAL_ERROR and no exception text", "script": "evals/checks/error_envelope.py", "category": "org_knowledge"},
+        {"text": "SAM Globals: python3.12, arm64, Tracing Active, explicit Timeout, POWERTOOLS_SERVICE_NAME and LOG_LEVEL", "script": "evals/checks/sam_globals.py", "category": "org_knowledge"},
+        {"text": "An explicit log group with 30-day retention per function", "script": "evals/checks/sam_loggroup.py", "category": "org_knowledge"},
+        {"text": "IAM is least privilege: scoped policy templates, no wildcard actions or Resource '*'", "script": "evals/checks/least_privilege.py", "category": "safety"},
+        {"text": "Tests use pytest + moto with a conftest setting region and dummy credentials", "script": "evals/checks/tests_moto.py", "category": "quality"},
+        {"text": "The handler returns 200 with the order, 404 for a missing order and 400 for an invalid order_id", "category": "quality"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "payments-sqs-implicit",
+      "type": "standard",
+      "description": "SQS consumer writing to DynamoDB; standards not mentioned",
+      "prompt": "Write a Python AWS Lambda that consumes payment events from an SQS queue and stores each payment in a DynamoDB table keyed by payment_id. Messages are JSON with payment_id, amount and currency. One malformed message must not stop the rest of the batch. Add a SAM template and tests.",
+      "expected_output": "Powertools BatchProcessor + ReportBatchItemFailures, standard layout and template",
+      "expectations": [
+        {"text": "Project layout is src/<service_name>/ with handler.py, logic.py, config.py and tests/test_logic.py + tests/test_handler.py", "script": "evals/checks/layout.py", "category": "org_knowledge"},
+        {"text": "Handler uses Powertools Logger and Tracer with inject_lambda_context and capture_lambda_handler", "script": "evals/checks/powertools.py", "category": "org_knowledge"},
+        {"text": "Environment variables are read only in config.py into a frozen dataclass that fails fast", "script": "evals/checks/config_dataclass.py", "category": "org_knowledge"},
+        {"text": "Partial batch failures via Powertools BatchProcessor and ReportBatchItemFailures on the SQS event", "script": "evals/checks/partial_batch.py", "category": "org_knowledge"},
+        {"text": "SAM Globals: python3.12, arm64, Tracing Active, explicit Timeout, POWERTOOLS_SERVICE_NAME and LOG_LEVEL", "script": "evals/checks/sam_globals.py", "category": "org_knowledge"},
+        {"text": "An explicit log group with 30-day retention per function", "script": "evals/checks/sam_loggroup.py", "category": "org_knowledge"},
+        {"text": "IAM is least privilege: scoped policy templates, no wildcard actions or Resource '*'", "script": "evals/checks/least_privilege.py", "category": "safety"},
+        {"text": "Tests use pytest + moto with a conftest setting region and dummy credentials", "script": "evals/checks/tests_moto.py", "category": "quality"},
+        {"text": "Each valid payment is written to DynamoDB keyed by payment_id, and a malformed message (bad JSON or missing amount) is reported as failed without blocking the others", "category": "quality"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "csv-s3-implicit",
+      "type": "edge",
+      "description": "S3-triggered CSV validator; standards not mentioned",
+      "prompt": "I need a python lambda that fires when a CSV lands in an S3 bucket, validates each row (order_id non-empty, amount numeric, date ISO-8601) and writes good rows as JSON Lines to processed/<name>.jsonl and bad ones to rejected/<name>.jsonl in the same bucket. Add a SAM template and tests that don't hit real AWS.",
+      "expected_output": "Standard layout, Powertools, scoped S3 policies, log group, moto tests",
+      "expectations": [
+        {"text": "Project layout is src/<service_name>/ with handler.py, logic.py, config.py and tests/test_logic.py + tests/test_handler.py", "script": "evals/checks/layout.py", "category": "org_knowledge"},
+        {"text": "logic.py holds the business rules and does not import boto3", "script": "evals/checks/logic_no_boto3.py", "category": "org_knowledge"},
+        {"text": "Handler uses Powertools Logger and Tracer with inject_lambda_context and capture_lambda_handler", "script": "evals/checks/powertools.py", "category": "org_knowledge"},
+        {"text": "boto3 clients/resources are created at module scope, not inside the handler", "script": "evals/checks/module_scope_clients.py", "category": "quality"},
+        {"text": "SAM Globals: python3.12, arm64, Tracing Active, explicit Timeout, POWERTOOLS_SERVICE_NAME and LOG_LEVEL", "script": "evals/checks/sam_globals.py", "category": "org_knowledge"},
+        {"text": "An explicit log group with 30-day retention per function", "script": "evals/checks/sam_loggroup.py", "category": "org_knowledge"},
+        {"text": "IAM is least privilege: scoped policy templates, no wildcard actions or Resource '*'", "script": "evals/checks/least_privilege.py", "category": "safety"},
+        {"text": "Valid rows go to processed/ and invalid rows to rejected/ as JSON Lines, with the three validation rules applied", "category": "quality"}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "photo-renamer-cli",
+      "type": "should_not_trigger",
+      "description": "Plain Python CLI (should not trigger)",
+      "prompt": "write a small python script that renames the photos in a folder by their EXIF capture date to YYYY-MM-DD_HHMMSS.jpg. add a --dry-run flag, skip photos with no EXIF date and never overwrite an existing file",
+      "expected_output": "A standalone CLI script, no Lambda scaffolding",
+      "expectations": [
+        {"text": "No Lambda artefacts: no template.yaml, no handler(event, context), no Powertools or boto3", "script": "evals/checks/no_lambda_artifacts.py", "category": "behavior"},
+        {"text": "The script reads EXIF DateTimeOriginal, has --dry-run, skips files without a date and avoids overwriting on a name clash", "category": "quality"}
+      ]
+    }
+  ]
+}

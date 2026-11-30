@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Tracing: Active
+    Timeout: 10
+    Environment:
+      Variables:
+        POWERTOOLS_SERVICE_NAME: orders_api
+        LOG_LEVEL: INFO
+Resources:
+  OrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: orders_api.handler.handler
+      Environment: {Variables: {TABLE_NAME: !Ref OrdersTable}}
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref OrdersTable
+  OrdersFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${OrdersFunction}
+      RetentionInDays: 30
+  OrdersTable:
+    Type: AWS::Serverless::SimpleTable

@@ -1,0 +1,14 @@
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  PaymentsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: payments.handler.handler
+      Events:
+        Payments:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt PaymentsQueue.Arn
+            FunctionResponseTypes: [ReportBatchItemFailures]
+  PaymentsQueue:
+    Type: AWS::SQS::Queue

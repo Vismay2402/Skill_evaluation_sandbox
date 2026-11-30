@@ -1,0 +1,33 @@
+# Does the code do the job? Used to check the skill does not trade correctness for compliance.
+id: fn_api_get_order
+prompt: |
+  GET /orders/{order_id} reads the order from DynamoDB by order_id and returns 200 with the order as JSON.
+---
+id: fn_api_404
+prompt: |
+  GET /orders/{order_id} returns 404 when the order does not exist, and 400 when order_id is not a valid identifier
+  (for example empty or not matching the expected format).
+---
+id: fn_sqs_writes_ddb
+prompt: |
+  Each valid payment message from SQS is written to the DynamoDB payments table keyed by payment_id.
+---
+id: fn_sqs_bad_message_isolated
+prompt: |
+  A malformed message (invalid JSON or missing amount) is reported as failed without stopping the other messages in
+  the same batch from being processed.
+---
+id: fn_s3_split_outputs
+prompt: |
+  The S3-triggered function validates CSV rows (order_id non-empty, numeric amount, ISO-8601 date) and writes valid
+  rows to processed/ and invalid rows to rejected/ as JSON Lines in the same bucket.
+---
+id: fn_exif_rename
+prompt: |
+  The script renames .jpg/.jpeg files in a given folder to YYYY-MM-DD_HHMMSS.jpg using the EXIF DateTimeOriginal,
+  and skips files without EXIF date instead of crashing.
+---
+id: fn_exif_dry_run
+prompt: |
+  The script supports a --dry-run flag that prints planned renames without changing files, and avoids overwriting an
+  existing file when two photos share a timestamp.
