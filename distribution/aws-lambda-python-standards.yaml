@@ -1,0 +1,13 @@
+# Release manifest for skills/aws-lambda-python-standards - edit, open a PR, and the release workflow takes it from there.
+# POC skill (see scope-poc/README.md): no channels, so it is evaluated but never distributed.
+# To release it later: add channels (e.g. [claude_code, claude_ai]) once an evaluation is approved.
+version: 0.1.0              # bump (semver) to release a new version
+status: active              # active | deprecated | retired
+owner: Vismay2402           # GitHub user or team responsible for the skill
+category: Engineering
+tags: [aws,lambda,python,sam,serverless,standards]
+channels: []                # POC: not distributed
+audience: all
+replaced_by: null
+changelog:
+  0.1.0: POC - team standards for Python AWS Lambda, evaluated with skilleval and Microsoft Scope.

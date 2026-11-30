@@ -4,6 +4,9 @@
 > skills to Claude Code, Claude.ai and the Claude API with a second, release approval - see
 > [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) and the live [CATALOG.md](CATALOG.md).
 
+> **POC:** [`scope-poc/`](scope-poc/README.md) evaluates `aws-lambda-python-standards` with this pipeline *and*
+> Microsoft Scope (GitHub Copilot vs Claude Code, skill on/off).
+
 Automated evaluation and benchmarking for Claude skills, built on the eval tooling that ships with
 Anthropic's **skill-creator** (Skills 2.0): the same `evals.json` format, grader agent, benchmark
 aggregation (`benchmark.json`, mean ± stddev, with/without-skill delta), trigger evals and review viewer -

@@ -1,0 +1,75 @@
+name: Scope POC validate
+
+# Checks the Microsoft Scope POC kit with Scope's own code, without starting the Scope stack:
+#  - SKILL.md frontmatter (Scope's Agent Skills validator)
+#  - every scenario parses and only references criteria defined in scope-poc/criteria/
+#  - criteria import dry run (ids, depends_on graph)
+#  - the skill's deterministic eval checks pass a compliant project and fail a naive one
+# The actual agent runs need the Scope stack (see scope-poc/README.md).
+
+on:
+  pull_request:
+    paths:
+      - "scope-poc/**"
+      - "skills/aws-lambda-python-standards/**"
+      - "tests/test_lambda_checks.py"
+      - "tests/fixtures/lambda_checks/**"
+      - ".github/workflows/scope-poc-validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SCOPE_REF: 3c4868a33b4bd5baafea748e31abe38de1804556   # microsoft/scope commit the kit was validated against
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out Microsoft Scope
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/scope
+          ref: ${{ env.SCOPE_REF }}
+          path: .scope
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Scope dependencies
+        working-directory: .scope
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Validate skill and scenarios with Scope
+        working-directory: .scope/apps/cli
+        run: pnpm -s exec tsx "$GITHUB_WORKSPACE/scope-poc/ci/validate.mts" "$GITHUB_WORKSPACE/.scope" "$GITHUB_WORKSPACE"
+
+      - name: Criteria import dry run
+        working-directory: .scope
+        run: pnpm -s cli criteria import "$GITHUB_WORKSPACE/scope-poc/criteria" --dry-run
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Eval check scripts (compliant passes, naive fails)
+        run: |
+          pip install -r requirements.txt pytest
+          python -m pytest -q tests/test_lambda_checks.py
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Scope POC validation"
+            echo "- Scope commit: \`${SCOPE_REF:0:7}\`"
+            echo "- Skill: \`skills/aws-lambda-python-standards\`"
+            echo "- Scenarios: $(ls scope-poc/scenarios | wc -l), criteria files: $(ls scope-poc/criteria | wc -l)"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,14 @@
+[
+  {"query": "write a lambda in python that reads messages off an SQS queue and saves them to dynamodb", "should_trigger": true},
+  {"query": "add a SAM template for my python lambda function", "should_trigger": true},
+  {"query": "build an API Gateway + Lambda endpoint in python that returns a user's profile", "should_trigger": true},
+  {"query": "my python lambda handler has no logging, can you add it properly", "should_trigger": true},
+  {"query": "create an S3-triggered python lambda that thumbnails uploaded images", "should_trigger": true},
+  {"query": "refactor this lambda_function.py so it's testable and add unit tests", "should_trigger": true},
+  {"query": "write a python script that downloads all files from an S3 bucket to my laptop", "should_trigger": false},
+  {"query": "build a FastAPI service for todos with pytest tests", "should_trigger": false},
+  {"query": "write a Node.js lambda that resizes images", "should_trigger": false},
+  {"query": "explain the difference between SQS and SNS", "should_trigger": false},
+  {"query": "write terraform for an EC2 instance and a security group", "should_trigger": false},
+  {"query": "python script to rename photos by EXIF date", "should_trigger": false}
+]

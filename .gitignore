@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 .skilleval-input/
 dist/
+
+# Scope POC local state
+scope-poc/poc.env
+scope-poc/profiles.env*
+scope-poc/submissions.log
+scope-poc/.variations.json
+scope-poc/results/
