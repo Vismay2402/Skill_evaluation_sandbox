@@ -46,6 +46,7 @@ jobs:
         run: |
           corepack enable
           pnpm install --frozen-lockfile
+          pnpm build:cli          # builds packages/shared, which the CLI imports from dist/
 
       - name: Validate skill and scenarios with Scope
         working-directory: .scope/apps/cli
